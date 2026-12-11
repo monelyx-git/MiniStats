@@ -84,6 +84,31 @@ final class Stats {
     }
 }
 
+// MARK: - Idioma (inglés por defecto, español si la Mac está en español)
+
+enum L10n {
+    /// Usa el idioma preferido del sistema. Para forzar uno solo en esta app:
+    /// `defaults write local.ministats AppleLanguages '("es")'` (o "en").
+    static let isSpanish = Locale.preferredLanguages.first?.lowercased().hasPrefix("es") ?? false
+    private static func t(_ en: String, _ es: String) -> String { isSpanish ? es : en }
+
+    static let memory          = t("Memory", "Memoria")
+    static let disk            = t("Disk", "Disco")
+    static let network         = t("Network", "Red")
+    static let user            = t("User", "Usuario")
+    static let system          = t("System", "Sistema")
+    static let apps            = t("Apps", "Apps")
+    static let wired           = t("Wired", "Fijada")
+    static let compressed      = t("Compr.", "Compr.")
+    static let free            = t("Free", "Libre")
+    static let session         = t("Session", "Sesión")
+    static let up              = t("Up", "Encendido")
+    static let activityMonitor = t("Activity Monitor", "Monitor de Actividad")
+    static let quit            = t("Quit", "Salir")
+    static let tooltip         = t("CPU · RAM used · Free disk · Network",
+                                   "CPU · RAM usada · Disco libre · Red")
+}
+
 // MARK: - Formato
 
 /// Compacto para la barra: "16G", "3.5K".
@@ -311,25 +336,25 @@ struct DetailView: View {
         VStack(spacing: 8) {
             Card(icon: "cpu", title: "CPU", value: String(format: "%.0f%%", m.cpu), tint: .blue) {
                 Sparkline(values: m.cpuHist, maxValue: 100, tint: .blue).frame(height: 30)
-                Caption(items: [("Usuario", String(format: "%.0f%%", m.cpuUser)),
-                                ("Sistema", String(format: "%.0f%%", m.cpuSys))])
+                Caption(items: [(L10n.user, String(format: "%.0f%%", m.cpuUser)),
+                                (L10n.system, String(format: "%.0f%%", m.cpuSys))])
             }
 
-            Card(icon: "memorychip", title: "Memoria",
+            Card(icon: "memorychip", title: L10n.memory,
                  value: "\(pretty(Double(m.mem.used))) / \(pretty(m.memTotal))", tint: .purple) {
                 Meter(fraction: Double(m.mem.used) / m.memTotal, tint: .purple)
-                Caption(items: [("Apps", pretty(Double(m.mem.app))),
-                                ("Fijada", pretty(Double(m.mem.wired))),
-                                ("Compr.", pretty(Double(m.mem.compressed)))])
+                Caption(items: [(L10n.apps, pretty(Double(m.mem.app))),
+                                (L10n.wired, pretty(Double(m.mem.wired))),
+                                (L10n.compressed, pretty(Double(m.mem.compressed)))])
             }
 
-            Card(icon: "internaldrive", title: "Disco",
+            Card(icon: "internaldrive", title: L10n.disk,
                  value: "\(pretty(m.diskTotal - m.diskFree)) / \(pretty(m.diskTotal))", tint: .orange) {
                 Meter(fraction: (m.diskTotal - m.diskFree) / max(m.diskTotal, 1), tint: .orange)
-                Caption(items: [("Libre", pretty(m.diskFree))])
+                Caption(items: [(L10n.free, pretty(m.diskFree))])
             }
 
-            Card(icon: "arrow.up.arrow.down", title: "Red", value: "", tint: .teal) {
+            Card(icon: "arrow.up.arrow.down", title: L10n.network, value: "", tint: .teal) {
                 ZStack {
                     let top = max((m.downHist + m.upHist).max() ?? 0, 1024)
                     Sparkline(values: m.upHist, maxValue: top, tint: .pink)
@@ -345,18 +370,18 @@ struct DetailView: View {
                 }
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                Caption(items: [("Sesión ↓", pretty(m.sessionDown)), ("↑", pretty(m.sessionUp))])
+                Caption(items: [(L10n.session + " ↓", pretty(m.sessionDown)), ("↑", pretty(m.sessionUp))])
             }
 
             HStack(spacing: 12) {
-                Text("Encendido \(uptime())")
+                Text("\(L10n.up) \(uptime())")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.tertiary)
                 Spacer()
-                FooterButton(icon: "waveform.path.ecg", help: "Monitor de Actividad") {
+                FooterButton(icon: "waveform.path.ecg", help: L10n.activityMonitor) {
                     NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
                 }
-                FooterButton(icon: "power", help: "Salir") { NSApp.terminate(nil) }
+                FooterButton(icon: "power", help: L10n.quit) { NSApp.terminate(nil) }
             }
             .padding(.horizontal, 4)
             .padding(.top, 2)
@@ -461,7 +486,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             bar.autoresizingMask = [.width, .height]
             b.addSubview(bar)
         }
-        item.button?.toolTip = "CPU · RAM usada · Disco libre · Red"
+        item.button?.toolTip = L10n.tooltip
 
         update()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in

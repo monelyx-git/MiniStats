@@ -1,28 +1,46 @@
 # MiniStats
 
-Stats minimalistas de la Mac en la barra de menú: **CPU, RAM, disco y red**. Un solo archivo Swift, sin dependencias.
+Minimal Mac stats in the menu bar: **CPU, RAM, disk and network**. A single Swift file, no dependencies.
 
 ```
  CPU    RAM    SSD    ↑ 3.5K
  8%     16G    384G   ↓ 10K
 ```
 
-Al hacer clic se abre un panel con el detalle:
+Click it to open a detail panel:
 
-- **CPU**: uso, historial de los últimos ~80 s y división usuario / sistema.
-- **Memoria**: usada / total, con desglose (apps, fijada, comprimida).
-- **Disco**: usado / total y espacio libre.
-- **Red**: velocidad de bajada y subida con historial, y total transferido en la sesión.
-- Tiempo encendida, acceso al Monitor de Actividad y botón para salir.
+- **CPU**: usage, ~80 s history and user / system split.
+- **Memory**: used / total, with breakdown (apps, wired, compressed).
+- **Disk**: used / total and free space.
+- **Network**: download and upload speed with history, plus total transferred this session.
+- Uptime, a shortcut to Activity Monitor and a quit button.
 
-Se adapta a modo claro/oscuro, no tiene ícono en el Dock y consume muy poco (~3 % de un núcleo).
+Adapts to light/dark mode, has no Dock icon and uses very little CPU (~3 % of one core).
 
-## Requisitos
+## Languages
 
-- macOS reciente (Apple Silicon o Intel)
-- Command Line Tools de Xcode (`xcode-select --install`)
+The UI follows your Mac's language: **Spanish** if it's set to Spanish, **English** otherwise (default).
 
-## Compilar e instalar
+To force a language for MiniStats only:
+
+```bash
+defaults write local.ministats AppleLanguages '("es")'   # or '("en")'
+```
+
+To go back to the system language:
+
+```bash
+defaults delete local.ministats AppleLanguages
+```
+
+Restart the app after changing it.
+
+## Requirements
+
+- A recent macOS (Apple Silicon or Intel)
+- Xcode Command Line Tools (`xcode-select --install`)
+
+## Build and install
 
 ```bash
 ./build.sh
@@ -30,14 +48,15 @@ cp -R MiniStats.app /Applications/
 open /Applications/MiniStats.app
 ```
 
-Para que abra al iniciar sesión: **Configuración del Sistema → General → Elementos de inicio**.
+To launch it at login: **System Settings → General → Login Items**.
 
-## Personalizar
+## Customize
 
-Todo está en [`MiniStats.swift`](MiniStats.swift):
+Everything lives in [`MiniStats.swift`](MiniStats.swift):
 
-- `Renderer`: tamaños de letra y espaciado de la barra.
-- `DetailView`: diseño del panel de detalle.
-- `AppDelegate`: intervalo de actualización (2 s) y posición del panel.
+- `L10n`: UI strings in English and Spanish.
+- `Renderer`: font sizes and spacing in the menu bar.
+- `DetailView`: layout of the detail panel.
+- `AppDelegate`: refresh interval (2 s) and panel position.
 
-Después de cualquier cambio, vuelve a correr `./build.sh`.
+Run `./build.sh` again after any change.
