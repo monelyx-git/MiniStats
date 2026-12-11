@@ -7,6 +7,8 @@ Minimal Mac stats in the menu bar: **CPU, RAM, disk and network**. A single Swif
  8%     16G    384G   ↓ 10K
 ```
 
+<p align="center"><img src="docs/screenshot.png" alt="MiniStats detail panel" width="280"></p>
+
 Click it to open a detail panel:
 
 - **CPU**: usage, ~80 s history and user / system split.
