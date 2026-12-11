@@ -1,0 +1,5 @@
+# Build
+MiniStats.app/
+
+# macOS
+.DS_Store
